@@ -1,37 +1,56 @@
 import { useState } from 'react';
-import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  StyleSheet,
+  View,
+  FlatList,
+  Button,
+} from 'react-native';
+
+import GoalItem from './components/GoalItem';
+import GoalInput from './components/GoalInput';
 
 export default function App() {
-
-  const [enteredGoalText, setEnteredGoalText] = useState('');
+  const [modelIsVisible, setModelIsVisible] = useState(false); // Initialize state for course goals
   const [courseGoals, setCourseGoals] = useState([]);
 
-  function goalInputHandler(enteredText) {
-    setEnteredGoalText(enteredText);
-    // enteredGoalText = ""; // This line is not necessary, as setEnteredGoalText already updates the state
+  function startAddGoalHandler() {
+    setModelIsVisible(true);
   }
-  function addGoalHandler() {
-    setCourseGoals(currentCourseGoals => [
-      ...currentCourseGoals,
-      enteredGoalText
+
+  function addGoalHandler(enteredGoalText) {
+    setCourseGoals((currentGoals) => [
+      ...currentGoals,
+      { text: enteredGoalText, id: Math.random().toString() }
     ]);
+  }
+
+  function deleteGoalHandler(id) {
+    setCourseGoals((currentGoals) => {
+      return currentGoals.filter((goal) => goal.id !== id);
+    });
   }
 
   return (
     <View style={styles.appContainer}>
-      <View style={styles.inputContainer}>
-        <TextInput style={styles.textInput}
-          placeholder='Your course Goal!'
-          onChangeText={goalInputHandler}
-        />
-        <Button title='Add Goal' onPress={addGoalHandler}></Button>
-      </View>
+      <Button
+        title='Add New Goal'
+        color='#5e0acc'
+        onPress={startAddGoalHandler}
+      />
+      <GoalInput visible={modelIsVisible} onAddGoal={addGoalHandler} />
       <View style={styles.goalsContainer}>
-        {courseGoals.map((goal) => (
-          <View style={styles.goalItem} key={goal}>
-            <Text style={styles.goalText}>{goal}</Text>
-          </View>
-        ))}
+        <FlatList
+          data={courseGoals}
+          renderItem={(itemData) => {
+            return (
+              <GoalItem
+                text={itemData.item.text}
+                id={itemData.item.id}
+                onDeleteGoal={deleteGoalHandler}
+              />
+            );
+          }}
+          alwaysBounceVertical={true} />
       </View>
     </View>
   );
@@ -40,40 +59,11 @@ export default function App() {
 const styles = StyleSheet.create({
   appContainer: {
     flex: 1,
-    paddtingtop: 50,
+    paddingTop: 50,
     paddingHorizontal: 16,
-    flex: 1,
     backgroundColor: '#fff',
-  },
-  inputContainer: {
-    flex: 1,
-    marginTop: 60,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 24,
-    borderBottomWidth: 1,
-    borderBottomColor: '#cccccc',
-  },
-  textInput: {
-    borderColor: '#cccccc',
-    borderWidth: 1,
-    width: '70%',
-    margin: 8,
-    padding: 8,
   },
   goalsContainer: {
     flex: 5,
   },
-  goalItem: {
-    margin: 8,
-    padding: 8,
-    borderRadius: 6,
-    backgroundColor: '#5e0acc',
-    color: 'white',
-  },
-  goalText: {
-    color: 'white',
-  }
-
 });
